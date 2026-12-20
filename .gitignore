@@ -49,9 +49,5 @@ po/*~
 rsconnect/
 
 # Custom Spatial Data Exclusions
-*.shp
-*.csv
 *.graph
-*.dbf
-*.shx
-*.prj
+

@@ -1,17 +1,20 @@
 # Modernized Spatio-Temporal BYM Model
-# -----------------------------------------------------------
+# -------------------------------------------------------------------------------------------------
 graphics.off(); rm(list=ls())
 
 # 1. Environment and Package Initialization
-# ------------------------------------------
+# -------------------------------------------------------------------------------------------------
 required_packages <- c("INLA", "sf", "spdep", "lattice", "abind", "fields", "here", "tidyverse")
 lapply(required_packages, require, character.only = TRUE)
 inla.setOption(scale.model.default = FALSE)
 
+# Ensure output directory exists for model visualizations
+dir.create("images", showWarnings = FALSE)
+
 
 # 2. Spatial Data Ingestion & Network Building
-# --------------------------------------------
-ohio_shape <- st_read(here("Ohio_data", "Ohio_data", "tl_2010_39_county00.shp"))
+# -------------------------------------------------------------------------------------------------
+ohio_shape <- st_read(file.path("Ohio_data", "Ohio_data", "tl_2010_39_county00.shp"))
 ohio_nb <- poly2nb(ohio_shape)
 
 # Build an explicit INLA graph to guarantee system compatibility
@@ -24,17 +27,15 @@ county_lookup <- ohio_shape |>
   select(COUNTYFP00,NAME00)
 names(ohio_nb) <- county_lookup$NAME00
 
-
 # Neighborhood Adjacency Network Diagnostic Plot
 plot(st_geometry(ohio_shape), border = "grey")
 plot(ohio_nb, st_coordinates(st_centroid(st_geometry(ohio_shape))), 
      add = TRUE, col = "red", pch = 19, cex = 0.6)
 
 
-
 # 3. Attribute Data Preparation & Precision Alignment
-# ---------------------------------------------------
-voronois_ohio <- read.csv(here("Ohio_data", "Ohio_data", "OhioRespMort.csv"))
+# -------------------------------------------------------------------------------------------------
+voronois_ohio <- read.csv(file.path("Ohio_data", "Ohio_data", "OhioRespMort.csv"))
 
 # Map county names to their native spatial row numbers to prevent index scrambling
 raw_ohio_countyfp <- ohio_shape |> 
@@ -48,7 +49,7 @@ voronois_ohio_final <- voronois_ohio |>
 
 
 # 4a. Running the Static BYM Model
-# ---------------------
+# -------------------------------------------------------------------------------------------------
 bym_formula <- y ~ 1 + f(spatial_id, model = "bym", graph = ohio_graph)
 model_bym_ohio <- inla(bym_formula, 
                        family = "poisson", 
@@ -58,10 +59,8 @@ model_bym_ohio <- inla(bym_formula,
 summary(model_bym_ohio)
 
 
-
-
 # 4b. Running the Bernardinelli Space-Time BYM Model
-# -------------------------------------------------
+# -------------------------------------------------------------------------------------------------
 spacetimebym_formula <- y ~ 1 + 
   f(spatial_id, model = "bym", graph = ohio_graph, constr = TRUE) +
   f(spatial_id_interaction, year, model = "iid", constr = TRUE) + 
@@ -78,9 +77,8 @@ model_param <- inla(spacetimebym_formula,
 round(model_param$summary.fixed[, 1:5], 3)
 
 
-
-# 5a. Plot Statewide Respiratory Motality Trend
-# ----------------------------------------------------
+# 5a. Plot Statewide Respiratory Mortality Trend
+# -------------------------------------------------------------------------------------------------
 years <- seq(1, 21)
 
 # Extract parameters explicitly by name to ensure accuracy
@@ -97,9 +95,14 @@ plot(years, beta_mean * years,
 lines(years, beta_lower * years, lty = 2, col = "red")
 lines(years, beta_upper * years, lty = 2, col = "red")
 
+# Copy the active screen plot directly to a PNG file
+dev.copy(png, 
+         filename = "images/statewide_mortality_trend.png", width = 800, height = 500, res = 120)
+dev.off()
+
 
 # 5b. Extract Risks & Generate Geographic Visualization
-# ----------------------------------------------------
+# -------------------------------------------------------------------------------------------------
 # Extract the baseline structured spatial random effects (first 88 rows)
 spatial_risk <- model_param$summary.random$spatial_id[1:88, ] |> 
   mutate(relative_risk = exp(mean)) |> 
@@ -111,9 +114,15 @@ ohio_risk_map <- ohio_shape |>
   left_join(spatial_risk, by = c("spatial_id" = "ID"))
 
 # Render map via ggplot2
-ggplot(data = ohio_risk_map) +
+risk_map_plot <- ggplot(data = ohio_risk_map) +
   geom_sf(aes(fill = relative_risk)) +
   scale_fill_viridis_c(option = "plasma", name = "Relative Risk") +
   theme_minimal() +
   labs(title = "Baseline Spatial Relative Risk of Respiratory Mortality",
        subtitle = "Ohio Counties (BYM Model)")
+
+print(risk_map_plot)
+# Save the output image to a PNG file
+ggsave("images/ohio_relative_risk_map.png", plot = risk_map_plot, 
+       width = 8, height = 6, dpi = 300, bg = "white")
+

@@ -24,5 +24,24 @@ This repository contains a modernized workflow for a Spatio-Temporal Besag-York-
   * [View Standalone R Script (`.R`)](./Modernized%20Spatio-Temporal%20BYM%20Model.R)
 * **`install_packages.R`**: Run this script once to install all CRAN and non-CRAN (`R-INLA`) dependencies for the Ohio BYM Spatio-Temporal Model.
   * [Install Dependencies (`.R`)](./install_packages.R)
+* **`download_data.R`**: Run this script once to fetch Ohio respiratory mortality dataset (`OhioRespMort.csv`) and U.S. Census TIGER/Line county shapefile (`tl_2010_39_county00.shp`) from public sources to use for the Ohio BYM Spatio-Temporal Model.
+  * [Download Public Benchmark Data (`.R`)](./download_data.R)
+
+
+## Setup & Reproduction
+
+1. **Install Dependencies:** Because `INLA` is hosted outside standard CRAN, run the included setup script once:
+   ```r
+   source("install_packages.R")
+   ```
+2. **Download Public Benchmark Data:** Fetch the Ohio respiratory mortality dataset (`OhioRespMort.csv`) and U.S. Census TIGER/Line county shapefile (`tl_2010_39_county00.shp`) into `Ohio_data/Ohio_data/`:
+   ```r
+   source("download_data.R")
+   ```
+3. **Run the Analysis:** Open the repository root as your working directory and execute:
+   ```r
+   source("Modernized Spatio-Temporal BYM Model.R")
+   ```
+
 
 *Note: A deeper technical breakdown and extended model diagnostics are planned for a future update.*

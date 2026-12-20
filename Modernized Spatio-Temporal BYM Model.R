@@ -95,9 +95,13 @@ plot(years, beta_mean * years,
 lines(years, beta_lower * years, lty = 2, col = "red")
 lines(years, beta_upper * years, lty = 2, col = "red")
 
-# Copy the active screen plot directly to a PNG file
-dev.copy(png, 
-         filename = "images/statewide_mortality_trend.png", width = 800, height = 500, res = 120)
+# Save plot directly to a PNG file
+png("images/statewide_mortality_trend.png", width = 800, height = 500, res = 120)
+plot(years, beta_mean * years, type = "l", lwd = 2,
+     xlab = "Year Index (t)", ylab = expression(beta * t), 
+     ylim = c(-0.01, 0.1), main = "Statewide Respiratory Mortality Trend")
+lines(years, beta_lower * years, lty = 2, col = "red")
+lines(years, beta_upper * years, lty = 2, col = "red")
 dev.off()
 
 

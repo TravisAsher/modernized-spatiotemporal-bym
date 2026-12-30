@@ -12,7 +12,7 @@ This repository contains a modernized workflow for a Spatio-Temporal Besag-York-
 
 ---
 
-### Repository Contents
+## Repository Contents
 
 * **`Modernized-Spatio-Temporal-BYM-Model.html`**: The resulting `.html` report generated from knitting the RMarkdown file.
   * [Open the Live BYM Model (HTML)](https://travisasher.github.io/modernized-spatiotemporal-bym/Modernized-Spatio-Temporal-BYM-Model.html)

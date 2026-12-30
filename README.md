@@ -28,7 +28,7 @@ This repository contains a modernized workflow for a Spatio-Temporal Besag-York-
   * [Download Public Benchmark Data (`.R`)](./download_data.R)
 
 
-## Setup & Reproduction
+## Setup and Reproduction
 
 1. **Install Dependencies:** Because `INLA` is hosted outside standard CRAN, run the included setup script once:
    ```r
